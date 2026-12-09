@@ -2993,6 +2993,21 @@ define Device/mediatek_mt7988a-rfb
 endef
 TARGET_DEVICES += mediatek_mt7988a-rfb
 
+define Device/meow_meox3000
+  DEVICE_VENDOR := Meow
+  DEVICE_MODEL := MEOX3000
+  DEVICE_DTS := mt7981b-meow-meox3000
+  DEVICE_DTS_DIR := ../dts
+  UBINIZE_OPTS := -E 5
+  BLOCKSIZE := 128k
+  PAGESIZE := 2048
+  IMAGE_SIZE := 65536k
+  KERNEL_IN_UBI := 1
+  IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
+  DEVICE_PACKAGES := kmod-usb3 kmod-mt7915e kmod-mt7981-firmware mt7981-wo-firmware
+endef
+TARGET_DEVICES += meow_meox3000
+
 define Device/mercusys_h90x-mr90x-common
   DEVICE_VENDOR := MERCUSYS
   DEVICE_DTS_DIR := ../dts
