@@ -36,3 +36,7 @@ git-src
 .ccache
 .sccache
 .vscode*
+
+/firmware
+/local
+/build.log
