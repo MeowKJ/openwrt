@@ -49,7 +49,7 @@ $(call Package/iproute2/Default)
   VARIANT:=ipfull
   PROVIDES:=ip
   ALTERNATIVES:=300:/sbin/ip:/usr/libexec/ip-full
-  DEPENDS:=+libnl-tiny +libbpf +(PACKAGE_devlink||PACKAGE_rdma||PACKAGE_dcb):libmnl
+  DEPENDS:=+libnl-tiny +(PACKAGE_devlink||PACKAGE_rdma||PACKAGE_dcb):libmnl
 endef
 
 define Package/tc-tiny
@@ -127,9 +127,9 @@ ifeq ($(BUILD_VARIANT),iptiny)
   LIBBPF_FORCE:=off
 endif
 
+# 不启用 BPF，省掉 libbpf -> libelf -> argp-standalone 这条构建依赖链
 ifeq ($(BUILD_VARIANT),ipfull)
-  HAVE_ELF:=y
-  LIBBPF_FORCE:=on
+  LIBBPF_FORCE:=off
 endif
 
 ifeq ($(BUILD_VARIANT),tctiny)
