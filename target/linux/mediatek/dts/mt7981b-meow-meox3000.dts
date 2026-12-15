@@ -263,7 +263,12 @@
 
 			partition@580000 {
 				label = "ubi";
-				reg = <0x580000 0x4000000>;
+				/*
+				 * 108 MiB，与厂商 U-Boot 的 mtdparts 完全一致；
+				 * 紧随其后的 stock-config/stock-factory/stock-log
+				 * 是厂商保留区，不能并入 ubi。
+				 */
+				reg = <0x580000 0x6c00000>;
 				compatible = "linux,ubi";
 			};
 		};
@@ -278,6 +283,51 @@
 		};
 	};
 
+	/*
+	 * PWM0 有两个候选引脚（SoC 13 与 15），本板都没用到，两个都复用成 PWM0，
+	 * 这样风扇焊在哪个焊盘上都能转起来。
+	 */
+	pwm0_pins: pwm0-pins {
+		mux {
+			function = "pwm";
+			groups = "pwm0_0", "pwm0_1";
+		};
+	};
+};
+
+&pwm {
+	pinctrl-names = "default";
+	pinctrl-0 = <&pwm0_pins>;
+	status = "okay";
+};
+
+&fan {
+	pwms = <&pwm 0 40000 0>;
+	/* cooling level (0, 1, 2, 3) : (0% duty, 40% duty, 70% duty, 100% duty) */
+	cooling-levels = <0 102 178 255>;
+	status = "okay";
+};
+
+&cpu_thermal {
+	trips {
+		active-low {
+			temperature = <45000>;
+			hysteresis = <2000>;
+			type = "active";
+		};
+
+		active-med {
+			temperature = <60000>;
+			hysteresis = <2000>;
+			type = "active";
+		};
+
+		active-high {
+			temperature = <75000>;
+			hysteresis = <2000>;
+			type = "active";
+		};
+	};
 };
 
 &usb_phy {

@@ -40,3 +40,8 @@ git-src
 /firmware
 /local
 /build.log
+
+# build.sh 拉取的第三方包与缓存
+/package/luci-theme-argon
+/package/luci-app-openclash
+/.cache

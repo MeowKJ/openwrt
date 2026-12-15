@@ -22,6 +22,37 @@ if [ -d "$ROOT/local" ]; then
 	cp -a "$ROOT/local" files
 fi
 
+# Argon 主题与 OpenClash 不在官方 feed 里，固定版本后放进 package/ 参与构建
+ARGON_COMMIT=a21343ea7f5817e7aaacdab27dc729864590c417
+OPENCLASH_REF=v0.48.002
+
+fetch_ref() {
+	local dest="$1" repo="$2" ref="$3"
+	if [ -f "$dest/.pinned-ref" ] && [ "$(cat "$dest/.pinned-ref")" = "$ref" ]; then
+		return 0
+	fi
+	rm -rf "$dest"
+	mkdir -p "$dest"
+	git -C "$dest" init -q
+	git -C "$dest" remote add origin "$repo"
+	git -C "$dest" fetch -q --depth=1 origin "$ref"
+	git -C "$dest" checkout -q FETCH_HEAD
+	echo "$ref" > "$dest/.pinned-ref"
+}
+
+fetch_ref package/luci-theme-argon https://github.com/jerrykuku/luci-theme-argon.git "$ARGON_COMMIT"
+fetch_ref .cache/openclash https://github.com/vernesong/OpenClash.git "$OPENCLASH_REF"
+rm -rf package/luci-app-openclash
+cp -a .cache/openclash/luci-app-openclash package/
+
+# 默认用 Argon 主题，公开镜像与本地镜像都生效
+mkdir -p files/etc/uci-defaults
+cat > files/etc/uci-defaults/99-meox3000-theme <<'EOF'
+uci -q set luci.main.mediaurlbase='/luci-static/argon'
+uci -q commit luci
+exit 0
+EOF
+
 ./scripts/feeds update -a
 ./scripts/feeds install -a
 
