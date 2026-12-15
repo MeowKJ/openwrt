@@ -57,6 +57,11 @@ EOF
 ./scripts/feeds update -a
 ./scripts/feeds install -a
 
+# 包级构建依赖是 Makefile 里所有变体的并集，libcurl-gnutls 的无条件 +libgnutls
+# 会让只用 mbedtls 的配置也去构建 gnutls，改成只在选中该变体时依赖
+sed -i 's|^  DEPENDS:=+libgnutls +libidn2 +zlib$|  DEPENDS:=+PACKAGE_libcurl-gnutls:libgnutls +libidn2 +zlib|' \
+	feeds/packages/net/curl/Makefile
+
 cp "$ROOT/meox3000.config" .config
 for p in $EXTRA; do
 	echo "CONFIG_PACKAGE_$p=y" >> .config
