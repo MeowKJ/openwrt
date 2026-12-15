@@ -23,7 +23,8 @@ if [ -d "$ROOT/local" ]; then
 fi
 
 # Argon 主题与 OpenClash 不在官方 feed 里，固定版本后放进 package/ 参与构建
-ARGON_COMMIT=a21343ea7f5817e7aaacdab27dc729864590c417
+# github.com 直连不通时，Argon 可从镜像取: https://gitcode.com/gh_mirrors/lu/luci-theme-argon.git
+ARGON_COMMIT=18aebbe2a76f1047a8fd5d1ff26bf7c0e7eb834d
 OPENCLASH_REF=v0.48.002
 
 fetch_ref() {
